@@ -26,27 +26,27 @@ function render() {
       const v = fields[s.dataset.key!]
       return s === countries || (Array.isArray(v) ? v.includes(s.value) : s.value === v)
     })
-    if (passes && fields.country) codes.add(String(fields.country))
+    if (passes && fields.country && kind === 'travel') codes.add(String(fields.country))
     el.hidden = !passes || !!(countries?.value && countries.value !== fields.country)
     if (el.hidden) continue
     matches++
+    if (kind === 'postcards') codes.add(String(fields.country))
     if (fields.direction === 'Received') received++
     if (el.dataset.route) {
       routes.add(el.dataset.route)
       for (const code of el.dataset.route.split('-')) codes.add(code)
     }
   }
+  const locations = countries?.value ? Number(matches > 0) : codes.size
   if (count) {
     if (kind === 'travel')
       count.textContent = zh
-        ? matches + ' 段旅程 · ' + (countries?.value ? Number(matches > 0) : codes.size) + ' 个国家和地区'
+        ? matches + ' 段旅程 · ' + locations + ' 个国家和地区'
         : (matches === 1 ? '1 journey' : matches + ' journeys') +
           ' · ' +
-          (countries?.value ? Number(matches > 0) : codes.size) +
+          locations +
           ' ' +
-          ((countries?.value ? Number(matches > 0) : codes.size) === 1
-            ? 'country or territory'
-            : 'countries & territories')
+          (locations === 1 ? 'country or territory' : 'countries & territories')
     else
       count.textContent = zh
         ? matches + ' 张明信片 · 收到 ' + received + ' · 寄出 ' + (matches - received)
@@ -82,6 +82,7 @@ if (panel && countries) {
     hide.setAttribute('aria-pressed', String(!active))
   }
   show.onclick = async () => {
+    show.setAttribute('disabled', '')
     try {
       const { initMap } = await import('./map')
       paint ??= await initMap((code, name) => {
@@ -95,6 +96,8 @@ if (panel && countries) {
     } catch {
       toggle(false)
       show.textContent = zh ? '重试地图' : 'Retry map'
+    } finally {
+      show.removeAttribute('disabled')
     }
   }
   hide.onclick = () => toggle(false)

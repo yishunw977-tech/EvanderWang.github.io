@@ -1,6 +1,6 @@
 ---
 import { ArrowUpRight, ZoomIn } from '@lucide/astro'
-import { itemLink, year, category, translate, country, photo } from '../lib/site'
+import { itemLink, year, category, translate, country, photo, unique } from '../lib/site'
 import { date, period, cardDate, days, duration, type Lang } from '../lib/dates'
 import type { Item } from '../lib/schema'
 import Picture from './Picture.astro'
@@ -21,8 +21,7 @@ const titleLine = trip
     : date(r.publishedAt, lang)
 const detail = trip
   ? [
-      country(trip.country, lang),
-      ...trip.cities,
+      ...unique([country(trip.country, lang), ...trip.cities]),
       days(duration(trip.startDate, trip.endDate, true), lang),
     ]
       .filter(Boolean)

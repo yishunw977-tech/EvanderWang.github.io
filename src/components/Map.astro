@@ -92,6 +92,12 @@ const t = translate(lang)
   #world :global(.land:hover) {
     fill: #eb8848;
   }
+  #world :global(.pin) {
+    fill: var(--accent);
+    stroke: var(--panel);
+    stroke-width: 1.5;
+    cursor: pointer;
+  }
   #world :global(.route) {
     stroke: var(--accent);
     fill: none;

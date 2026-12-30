@@ -22,6 +22,7 @@ const { lang } = Astro.props
 const t = translate(lang)
 const text = (key: string) => String(local(about, key, lang))
 const heading = text('intro')
+const punctuated = /[.。！!？?]$/.test(heading)
 const links = sections.slice(0, 4)
 const titles = [
   t('Latest writing', '最新文章'),
@@ -35,8 +36,8 @@ const stats = statistics(lang)
 <section class="hero">
   <div class="greeting">
     <h1>
-      {heading.slice(0, -1)}
-      <span class="accent">{heading.slice(-1)}</span>
+      {punctuated ? heading.slice(0, -1) : heading}
+      {punctuated && <span class="accent">{heading.slice(-1)}</span>}
     </h1>
     <p class="tagline">{text('tagline')}</p>
     <p class="bio">{text('bio')}</p>
@@ -109,9 +110,7 @@ const stats = statistics(lang)
     width: 52%;
     z-index: 1;
   }
-  .greeting a {
-    pointer-events: auto;
-  }
+
   h1 {
     font-size: clamp(40px, 4.15vw, 58px);
     font-weight: 680;
@@ -200,7 +199,7 @@ const stats = statistics(lang)
   .stats > div {
     display: flex;
     flex-direction: column-reverse;
-    justify-content: end;
+    justify-content: flex-end;
   }
   dd {
     font-size: 34px;

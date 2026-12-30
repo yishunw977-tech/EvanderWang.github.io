@@ -7,6 +7,27 @@ import type { FeatureCollection } from 'geojson'
 import mapURL from 'world-atlas/countries-50m.json?url'
 import iso from 'i18n-iso-countries'
 
+// Approximate country/territory label positions for small islands and places
+// grouped under another polygon or absent at Natural Earth's 1:50m scale.
+// They locate a country, never the author's address or exact travel position.
+const extraCenters: Record<string, [number, number]> = {
+  BV: [3.35, -54.42],
+  CX: [105.63, -10.49],
+  CC: [96.84, -12.16],
+  GF: [-53.1, 4],
+  GI: [-5.35, 36.14],
+  GP: [-61.55, 16.25],
+  MQ: [-61, 14.64],
+  YT: [45.15, -12.8],
+  RE: [55.53, -21.1],
+  SJ: [16, 78],
+  TK: [-171.8, -9.2],
+  TV: [179.2, -8.5],
+  UM: [-177.37, 28.2],
+  BQ: [-68.27, 12.18],
+  XK: [20.9, 42.55],
+}
+
 export async function initMap(onPick: (code: string, label: string) => void) {
   const svg = select<SVGSVGElement, unknown>('#world')
   const tip = document.querySelector<HTMLElement>('#hover-place')!
@@ -16,7 +37,7 @@ export async function initMap(onPick: (code: string, label: string) => void) {
   const features = (feature(world, world.objects.countries) as FeatureCollection).features
   const names = new Intl.DisplayNames(document.documentElement.lang, { type: 'region' })
   const countries = features.map((f) => {
-    const code = iso.numericToAlpha2(String(f.id)) || ''
+    const code = iso.numericToAlpha2(String(f.id)) || (f.properties?.name === 'Kosovo' ? 'XK' : '')
     return {
       shape: f,
       code,
@@ -25,6 +46,7 @@ export async function initMap(onPick: (code: string, label: string) => void) {
     }
   })
   const centers = new Map(countries.map((c) => [c.code, c.center]))
+  for (const [code, point] of Object.entries(extraCenters)) centers.set(code, point)
   const water = svg.append('path').attr('class', 'water')
   const grid = svg.append('path').attr('class', 'graticule')
   const land = svg
@@ -41,6 +63,8 @@ export async function initMap(onPick: (code: string, label: string) => void) {
       if (d.code) onPick(d.code, d.name)
     })
   const routes = svg.append('g')
+  const markers = svg.append('g')
+  let pins: string[] = []
   const graticule = geoGraticule10()
   let round = false,
     angle = 0,
@@ -57,6 +81,19 @@ export async function initMap(onPick: (code: string, label: string) => void) {
       .rotate([angle, tilt, 0])
       .precision(0.65)
     const path = geoPath(proj)
+    const marker = geoPath(proj).pointRadius(4.6)
+    markers
+      .selectAll('path')
+      .data(pins)
+      .join('path')
+      .attr('class', 'pin')
+      .attr('d', (code) => marker({ type: 'Point', coordinates: centers.get(code)! }))
+      .on('pointerenter', (_, code) => {
+        tip.textContent = names.of(code) || code
+        tip.hidden = false
+      })
+      .on('pointerleave', () => (tip.hidden = true))
+      .on('click', (_, code) => onPick(code, names.of(code) || code))
     water.attr('d', path({ type: 'Sphere' }))
     grid.attr('d', path(graticule))
     land.attr('d', (d) => path(d.shape))
@@ -110,6 +147,7 @@ export async function initMap(onPick: (code: string, label: string) => void) {
       (d) =>
         'land' + (codes.has(d.code) ? ' visited' : '') + (chosen && chosen === d.code ? ' chosen' : ''),
     )
+    pins = Array.from(codes).filter((code) => centers.has(code))
     lines = []
     for (const pair of pairs) {
       const [from, to] = pair.split('-').map((id) => centers.get(id))

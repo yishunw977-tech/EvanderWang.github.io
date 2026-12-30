@@ -1,6 +1,16 @@
 ---
 import { ArrowLeft, ArrowUp, ArrowRight, LinkHorizontal, ArrowUpRight } from '@lucide/astro'
-import { category, collection, country, href, itemLink, label, paired, translate } from '../lib/site'
+import {
+  category,
+  collection,
+  country,
+  href,
+  itemLink,
+  label,
+  paired,
+  translate,
+  unique,
+} from '../lib/site'
 import { date, days, duration, period, type Lang } from '../lib/dates'
 import type { Item } from '../lib/schema'
 import { markdown } from '../lib/markdown'
@@ -23,8 +33,8 @@ const older = posts[position + 1],
 const related = posts
   .filter(
     (x) =>
-      x !== r &&
-      x !== twin &&
+      x.id !== r.id &&
+      x.id !== twin?.id &&
       (x.tags.some((tag) => r.tags.includes(tag)) ||
         (r.kind === 'writing' && x.kind === 'writing' && x.category === r.category)),
   )
@@ -36,7 +46,7 @@ if (r.kind === 'travel') {
   facts.push(
     [
       t('Destination', '目的地'),
-      [country(r.country, lang), r.region, ...r.cities].filter(Boolean).join(' · '),
+      unique([country(r.country, lang), r.region || '', ...r.cities]).join(' · '),
     ],
     [t('Transportation', '交通方式'), r.transportation.join(' · ')],
     [t('Places visited', '到访地点'), r.placesVisited.join(' · ')],
@@ -151,7 +161,7 @@ const travelDays = r.kind === 'travel' ? days(duration(r.startDate, r.endDate, t
     </div>
   )}
   {toc.length > 0 && (
-    <details class="contents" open>
+    <details class="article-toc" open>
       <summary>{t('On this page', '文章目录')}</summary>
       {toc.map((h) => (
         <a class={h.level} href={'#' + h.id}>

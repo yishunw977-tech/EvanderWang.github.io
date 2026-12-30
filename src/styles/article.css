@@ -41,26 +41,34 @@
 .facts dt {
   color: var(--muted);
 }
-.contents {
+.article-toc {
   border-left: 2px solid var(--accent);
   padding: 4px 20px;
   margin: 32px 0;
 }
-.contents summary {
+.article-toc summary::before {
+  content: '+';
+  color: var(--accent);
+  margin-right: 0.6em;
+}
+.article-toc[open] summary::before {
+  content: '−';
+}
+.article-toc summary {
   font-weight: 600;
 }
-.contents a {
+.article-toc a {
   display: block;
   margin: 6px 0;
   color: var(--soft);
 }
-.contents a:hover {
+.article-toc a:hover {
   color: var(--accent);
 }
-.contents .h3 {
+.article-toc .h3 {
   padding-left: 1em;
 }
-.contents .h4 {
+.article-toc .h4 {
   padding-left: 2em;
 }
 .prose {

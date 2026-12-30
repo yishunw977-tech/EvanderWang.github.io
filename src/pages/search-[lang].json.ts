@@ -32,7 +32,9 @@ export function GET({ params }: { params: { lang: Lang } }) {
               : p === 'home'
                 ? local(about, 'tagline', lang)
                 : p === 'contact'
-                  ? Object.values(settings).flat().join(' ')
+                  ? [settings.github, settings.email, ...settings.links.map((link) => link.label)].join(
+                      ' ',
+                    )
                   : label(p, lang === 'en' ? 'zh' : 'en'),
       })),
     ...items.map((r) => ({

@@ -24,6 +24,14 @@ function render() {
   const hits = index.filter((r) =>
     terms.every((term) => (r.title + ' ' + r.text + ' ' + r.type).toLowerCase().includes(term)),
   )
+  const query = terms.join(' ')
+  const priority = (title: string) => {
+    const normalized = title.toLowerCase()
+    if (normalized === query) return 0
+    if (normalized.startsWith(query)) return 1
+    return normalized.includes(query) ? 2 : 3
+  }
+  hits.sort((a, b) => priority(a.title) - priority(b.title))
   results.replaceChildren(
     ...hits.map((r) => {
       const a = document.createElement('a')

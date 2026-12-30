@@ -27,6 +27,7 @@ export async function markdown(body: string) {
         const p = node.properties
         if (/^h[1-4]$/.test(node.tagName))
           toc.push({ title: toString(node), id: String(p.id), level: node.tagName })
+        if (node.tagName === 'a' && !p.href) node.tagName = 'span'
         if (node.tagName === 'a' && typeof p.href === 'string') {
           if (/^\/(?!\/)/.test(p.href)) p.href = asset(p.href)
           if (p.href.toString().startsWith('#') && !String(p.href).startsWith('#user-content-'))

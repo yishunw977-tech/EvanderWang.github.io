@@ -4,3 +4,4 @@ content
 src/generated.json
 package-lock.json
 .pages.yml
+test-results/

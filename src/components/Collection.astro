@@ -234,6 +234,15 @@ if (page === 'bookshelf')
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
+    .filters {
+      grid-auto-flow: dense;
+    }
+    select[data-key='country'] {
+      grid-column: 1 / -1;
+    }
+    #sort {
+      grid-column: 1 / -1;
+    }
     select {
       width: 100%;
       padding: 10px 5px;

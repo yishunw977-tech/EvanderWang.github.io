@@ -94,10 +94,11 @@ export const item = z
 export type Item = z.infer<typeof item>
 export type Kind = Item['kind']
 export type Media = Record<string, { src: string; srcset: string; width: number; height: number }>
+const optionalSetting = (v: unknown) => (v === '' || v === null ? undefined : v)
 export const settingsSchema = z.object({
   title: text,
-  email: z.email().optional(),
-  github: link,
+  email: z.preprocess(optionalSetting, z.email().optional()),
+  github: z.preprocess(optionalSetting, link),
   links: z.array(z.object({ label: text, url: link.unwrap() })).default([]),
 })
 export type Archive = {
