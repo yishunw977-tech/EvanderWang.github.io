@@ -1,0 +1,245 @@
+---
+import { ArrowLeft, ArrowUp, ArrowRight, LinkHorizontal, ArrowUpRight } from '@lucide/astro'
+import { category, collection, country, href, itemLink, label, paired, translate } from '../lib/site'
+import { date, days, duration, period, type Lang } from '../lib/dates'
+import type { Item } from '../lib/schema'
+import { markdown } from '../lib/markdown'
+import Picture from './Picture.astro'
+import Entry from './Entry.astro'
+import 'katex/dist/katex.min.css'
+import '../styles/article.css'
+interface Props {
+  lang: Lang
+  row: Item
+}
+const { lang, row: r } = Astro.props
+const t = translate(lang)
+const twin = paired(r)
+const { html, toc, minutes } = await markdown(r.content)
+const posts = collection(r.kind)
+const position = posts.findIndex((x) => x.id === r.id)
+const older = posts[position + 1],
+  newer = posts[position - 1]
+const related = posts
+  .filter(
+    (x) =>
+      x !== r &&
+      x !== twin &&
+      (x.tags.some((tag) => r.tags.includes(tag)) ||
+        (r.kind === 'writing' && x.kind === 'writing' && x.category === r.category)),
+  )
+  .slice(0, 3)
+const facts: [string, string | undefined][] = []
+const panels: [string, string | undefined][] = []
+const media: [string | undefined, string][] = []
+if (r.kind === 'travel') {
+  facts.push(
+    [
+      t('Destination', '目的地'),
+      [country(r.country, lang), r.region, ...r.cities].filter(Boolean).join(' · '),
+    ],
+    [t('Transportation', '交通方式'), r.transportation.join(' · ')],
+    [t('Places visited', '到访地点'), r.placesVisited.join(' · ')],
+  )
+}
+if (r.kind === 'projects') {
+  facts.push([t('Technology stack', '技术栈'), r.stack.join(' · ')])
+  panels.push(
+    [t('Motivation', '动机'), r.motivation],
+    [t('Challenges', '挑战'), r.challenges],
+    [t('Lessons learned', '收获'), r.lessons],
+  )
+}
+if (r.kind === 'bookshelf')
+  facts.push(
+    [t('Medium', '类型'), category(r.medium, lang)],
+    [t('Status', '状态'), category(r.status, lang)],
+    [t('Rating', '评分'), r.rating ? r.rating + ' / 5' : undefined],
+  )
+if (r.kind === 'postcards') {
+  media.push(
+    [r.postcardImage, r.title],
+    [r.stampImage, t('Stamp', '邮票')],
+    [r.postmarkImage, t('Postmark', '邮戳')],
+  )
+  facts.push(
+    [category(r.direction, lang), [r.city, country(r.country, lang)].filter(Boolean).join(' · ')],
+    [t('Sent', '寄出时间'), r.sentDate && date(r.sentDate, lang)],
+    [t('Received', '收到时间'), r.receivedDate && date(r.receivedDate, lang)],
+    [t('In transit', '在途时间'), days(duration(r.sentDate, r.receivedDate), lang)],
+    [t('Distance', '距离'), r.distance != null ? r.distance + ' km' : undefined],
+    [t('Collection', '收藏集'), r.collection],
+  )
+}
+const travelDays = r.kind === 'travel' ? days(duration(r.startDate, r.endDate, true), lang) : ''
+---
+
+<div id="progress" aria-hidden="true"></div>
+<article class="reader page">
+  <header class="intro">
+    <a class="inline-link muted mb-7" href={href(lang, r.kind)}>
+      <ArrowLeft size={16} />
+      {label(r.kind, lang)}
+    </a>
+    {r.kind === 'writing' && <p class="accent mb-2">{category(r.category, lang)}</p>}
+    <h1 lang={r.language}>{r.title}</h1>
+    {r.subtitle && <p class="lead">{r.subtitle}</p>}
+    {r.kind === 'travel' && (
+      <p class="lead">
+        {period(r, lang)}
+        {travelDays && ' · ' + travelDays}
+      </p>
+    )}
+    <div class="metadata">
+      {r.author && <span>{r.author}</span>}
+      <time datetime={r.publishedAt}>{t('Published on ', '发布于 ') + date(r.publishedAt, lang)}</time>
+      {r.updatedAt !== r.publishedAt && <span>{t('Updated ', '更新于 ') + date(r.updatedAt, lang)}</span>}
+      {r.kind === 'writing' && <span>{minutes + t(' min read', ' 分钟阅读')}</span>}
+    </div>
+    {twin && (
+      <a class="inline-link accent mt-3" href={itemLink(twin, twin.language)}>
+        {twin.language === 'zh' ? '阅读中文版' : 'Read in English'} <ArrowRight size={15} />
+      </a>
+    )}
+    {r.language !== lang && !twin && <p class="muted text-sm">{t('Original in Chinese', '英文原文')}</p>}
+  </header>
+  {r.coverImage && (
+    <div class="mb-8">
+      <Picture path={r.coverImage} alt={r.title} eager />
+    </div>
+  )}
+  {media.map(
+    ([path, alt], i) =>
+      path && (
+        <figure>
+          <button data-preview aria-label={alt}>
+            <Picture {path} {alt} eager={i === 0} />
+          </button>
+          {i !== 0 && <figcaption>{alt}</figcaption>}
+        </figure>
+      ),
+  )}
+  {r.kind === 'projects' && r.summary && <h2 class="mb-4">{t('Overview', '项目概述')}</h2>}
+  {(r.summary || r.description) && r.kind !== 'writing' && (
+    <p class="lead mb-7">{r.summary || r.description}</p>
+  )}
+  {facts.length > 0 && (
+    <dl class="facts">
+      {facts.map(
+        ([k, v]) =>
+          v && (
+            <div>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ),
+      )}
+    </dl>
+  )}
+  {r.kind === 'projects' && (
+    <div class="flex flex-wrap gap-4 mb-8">
+      {r.github && (
+        <a class="button" href={r.github}>
+          GitHub <ArrowUpRight size={16} />
+        </a>
+      )}
+      {r.demo && (
+        <a class="button" href={r.demo}>
+          {t('Live demo', '在线演示')} <ArrowUpRight size={16} />
+        </a>
+      )}
+    </div>
+  )}
+  {toc.length > 0 && (
+    <details class="contents" open>
+      <summary>{t('On this page', '文章目录')}</summary>
+      {toc.map((h) => (
+        <a class={h.level} href={'#' + h.id}>
+          {h.title}
+        </a>
+      ))}
+    </details>
+  )}
+  {r.kind === 'bookshelf' && r.content && <h2 class="mb-6">{t('Personal notes', '个人笔记')}</h2>}
+  <div class="prose" lang={r.language} set:html={html} />
+  {panels.map(
+    ([name, value]) =>
+      value && (
+        <section class="mt-10">
+          <h2>{name}</h2>
+          <p class="lead mt-4 whitespace-pre-line">{value}</p>
+        </section>
+      ),
+  )}
+  {r.gallery.length > 0 && (
+    <section class="mt-10">
+      <h2>{r.kind === 'projects' ? t('Screenshots', '项目截图') : t('Gallery', '相册')}</h2>
+      {r.gallery.map((path, i) => (
+        <figure>
+          <button data-preview>
+            <Picture {path} alt={r.title + ' · ' + (i + 1)} />
+          </button>
+        </figure>
+      ))}
+    </section>
+  )}
+  <div class="tags mt-10">
+    {r.tags.map((tag) => (
+      <span>#{tag} </span>
+    ))}
+  </div>
+  <div class="flex justify-between gap-3 py-7">
+    <button class="inline-link" id="share">
+      <LinkHorizontal size={16} />
+      <span aria-live="polite">{t('Share link', '分享链接')}</span>
+    </button>
+    <a class="inline-link" href="#main">
+      {t('Back to top', '返回顶部')} <ArrowUp size={16} />
+    </a>
+  </div>
+  <nav class="adjacent">
+    {older && (
+      <a href={itemLink(older, lang)}>
+        <small>← {t('Previous', '上一篇')}</small>
+        {older.title}
+      </a>
+    )}
+    {newer && (
+      <a href={itemLink(newer, lang)}>
+        <small>{t('Next', '下一篇')} →</small>
+        {newer.title}
+      </a>
+    )}
+  </nav>
+  {related.length > 0 && (
+    <section class="mt-14">
+      <h2 class="mb-6">{t('Related', '相关推荐')}</h2>
+      {related.map((row) => (
+        <Entry {row} {lang} />
+      ))}
+    </section>
+  )}
+</article>
+<script>
+  const progress = document.getElementById('progress')!
+  function update() {
+    const end =
+      document.querySelector('.reader .tags')!.getBoundingClientRect().top + scrollY - innerHeight
+    progress.style.transform = 'scaleX(' + Math.min(1, end <= 0 ? 1 : scrollY / end) + ')'
+  }
+  window.addEventListener('scroll', update, { passive: true })
+  window.addEventListener('resize', update)
+  window.addEventListener('load', update)
+  update()
+  document.getElementById('share')!.onclick = async () => {
+    const text = document.querySelector('#share span')!
+    const zh = document.documentElement.lang === 'zh-CN'
+    try {
+      await navigator.clipboard.writeText(location.href)
+      text.textContent = zh ? '链接已复制' : 'Link copied'
+      setTimeout(() => (text.textContent = zh ? '分享链接' : 'Share link'), 2400)
+    } catch {
+      window.prompt(zh ? '复制链接' : 'Copy link', location.href)
+    }
+  }
+</script>

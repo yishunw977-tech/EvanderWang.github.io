@@ -1,0 +1,89 @@
+---
+import { ArrowUpRight, ZoomIn } from '@lucide/astro'
+import { itemLink, year, category, translate, country, photo } from '../lib/site'
+import { date, period, cardDate, days, duration, type Lang } from '../lib/dates'
+import type { Item } from '../lib/schema'
+import Picture from './Picture.astro'
+interface Props {
+  row: Item
+  lang: Lang
+}
+const { row: r, lang } = Astro.props
+const t = translate(lang)
+const trip = r.kind === 'travel' ? r : undefined
+const card = r.kind === 'postcards' ? r : undefined
+const titleLine = trip
+  ? period(trip, lang)
+  : card
+    ? cardDate(card)
+      ? date(cardDate(card), lang)
+      : ''
+    : date(r.publishedAt, lang)
+const detail = trip
+  ? [
+      country(trip.country, lang),
+      ...trip.cities,
+      days(duration(trip.startDate, trip.endDate, true), lang),
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  : card
+    ? [category(card.direction, lang), card.city, country(card.country, lang)].filter(Boolean).join(' · ')
+    : r.kind === 'writing'
+      ? category(r.category, lang) + ' · ' + category(r.language, lang)
+      : r.kind === 'bookshelf'
+        ? [category(r.medium, lang), category(r.status, lang), r.author, r.rating ? r.rating + '/5' : '']
+            .filter(Boolean)
+            .join(' · ')
+        : r.kind === 'projects'
+          ? r.stack.join(' · ')
+          : ''
+const filters = {
+  year: year(r),
+  language: r.language,
+  tags: r.tags,
+  category: r.kind === 'writing' ? r.category : null,
+  country: trip?.country || card?.country,
+  continent: trip?.continent,
+  direction: card?.direction,
+  status: r.kind === 'bookshelf' ? r.status : null,
+  medium: r.kind === 'bookshelf' ? r.medium : null,
+}
+const picture = photo(r)
+---
+
+<article
+  class:list={['entry', { mail: card, trip: trip }]}
+  data-fields={JSON.stringify(filters)}
+  data-start={trip?.startDate}
+  data-updated={r.updatedAt}
+  data-published={r.publishedAt}
+  data-route={
+    card?.otherCountry
+      ? (card.direction === 'Sent'
+          ? [card.otherCountry, card.country]
+          : [card.country, card.otherCountry]
+        ).join('-')
+      : undefined
+  }
+>
+  {card && (
+    <button type="button" class="print" data-preview aria-label={t('Enlarge', '放大') + ' ' + r.title}>
+      <Picture path={card.postcardImage} alt={r.title} small />
+      <ZoomIn size={18} />
+    </button>
+  )}
+  <a href={itemLink(r, lang)}>
+    {!card && picture && <Picture path={picture} alt="" small />}
+    <div class="info">
+      <div class="byline">
+        {titleLine}
+        {r.featured && <span class="accent"> · {t('Featured', '精选')}</span>}
+      </div>
+      <h3 lang={r.language}>{r.title}</h3>
+      {detail && <p class="detail">{detail}</p>}
+      {!card && (r.summary || r.description) && <p class="description">{r.summary || r.description}</p>}
+    </div>
+    <ArrowUpRight size={20} />
+  </a>
+</article>

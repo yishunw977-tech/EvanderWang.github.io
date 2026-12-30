@@ -1,0 +1,18 @@
+---
+import { imageData } from '../lib/site'
+interface Props {
+  path: string
+  alt: string
+  eager?: boolean
+  small?: boolean
+}
+const { path, alt, eager, small } = Astro.props
+---
+
+<img
+  {...imageData(path)}
+  {alt}
+  sizes={small ? '(max-width:600px) 90vw, 360px' : '(max-width:780px) 92vw, 760px'}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding="async"
+/>

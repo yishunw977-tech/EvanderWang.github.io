@@ -1,0 +1,187 @@
+---
+import { Search, ChevronDown, Menu, X, Sun, Moon, Globe, ArrowUpRight, Rss } from '@lucide/astro'
+import {
+  base,
+  asset,
+  settings,
+  href,
+  label,
+  translate,
+  pages,
+  local,
+  about,
+  paired,
+  media,
+  photo,
+  type Page,
+} from '../lib/site'
+import type { Lang } from '../lib/dates'
+import type { Item } from '../lib/schema'
+import '../styles/base.css'
+interface Props {
+  lang: Lang
+  page: Page
+  row?: Item
+  archive?: string
+  error?: boolean
+}
+const { lang, page, row, archive, error } = Astro.props
+const t = translate(lang)
+const other = lang === 'zh' ? 'en' : 'zh'
+const twin = row && paired(row)
+const slug = archive ? 'year/' + archive : row?.slug
+const switchLink = href(other, page, twin?.language === other ? twin.slug : slug)
+const canonical = href(lang, page, slug)
+const title = error
+  ? '404'
+  : page === 'home'
+    ? settings.title
+    : [row?.title || label(page, lang), archive, settings.title].filter(Boolean).join(' · ')
+const description = row?.summary || row?.description || String(local(about, 'bio', lang))
+const absolute = (path: string) => new URL(path, Astro.site).href
+const cover = row && photo(row)
+const more = pages.slice(6, -1)
+---
+
+<!doctype html>
+<html lang={t('en', 'zh-CN')} data-lang={lang} data-base={base}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    {(error || page === 'admin') && <meta name="robots" content="noindex" />}
+    {!error && <link rel="canonical" href={absolute(canonical)} />}
+    {!error && (
+      <link rel="alternate" hreflang={other === 'zh' ? 'zh-CN' : 'en'} href={absolute(switchLink)} />
+    )}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={row ? 'article' : 'website'} />
+    <meta property="og:url" content={absolute(canonical)} />
+    <meta property="og:image" content={absolute(asset(cover ? media[cover].src : 'art/social.jpg'))} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href={asset('favicon.svg')} />
+    <link rel="alternate" type="application/rss+xml" title={settings.title} href={asset('rss.xml')} />
+    <script is:inline define:vars={{ canonical, switchLink, base, lang }}>
+      try {
+        const theme = localStorage.getItem('ew-theme')
+        if (theme) document.documentElement.dataset.theme = theme
+        if (location.pathname === base && lang === 'en' && localStorage.getItem('ew-lang') === 'zh')
+          location.replace(switchLink + location.search + location.hash)
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <filter id="cutout" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 -5 -5 -5 14.73 0" />
+      </filter>
+    </svg>
+    <a class="skip" href="#main">
+      {t('Skip to content', '跳到正文')}
+    </a>
+    <header class="mast">
+      <div class="wrap bar flex items-center justify-between">
+        <a href={href(lang)} class="brand" aria-label={settings.title}>
+          <svg viewBox="0 0 77 35" width="70" height="32" fill="currentColor" aria-hidden="true">
+            <path d="M1 3H24L26 9H8v5.5h14l1.8 5.8H8V26h19l1.7 6H1ZM27 3h7l5.1 19.5L45.3 3h6.2l6 19.5L63 3h7L61 32h-6.5l-6.2-19.2L42.2 32h-6.5Z" />
+            <circle cx="72" cy="28.5" r="4" fill="var(--accent)" />
+          </svg>
+        </a>
+        <nav class="desktop" aria-label={t('Main', '主导航')}>
+          {pages.slice(0, 6).map((p) => (
+            <a href={href(lang, p)} aria-current={p === page && !error ? 'page' : undefined}>
+              {label(p, lang)}
+            </a>
+          ))}
+          <details class="extra">
+            <summary class:list={['flex items-center gap-1', { active: more.includes(page) }]}>
+              {t('More', '更多')}
+              <ChevronDown size={15} />
+            </summary>
+            <div class="dropdown">
+              {more.map((p) => (
+                <a href={href(lang, p)}>{label(p, lang)}</a>
+              ))}
+            </div>
+          </details>
+        </nav>
+        <div class="tools flex items-center">
+          <button
+            id="search-toggle"
+            aria-label={t('Search', '搜索')}
+            title={t('Search (⌘/Ctrl K)', '搜索 (⌘/Ctrl K)')}
+          >
+            <Search />
+          </button>
+          <span class="divider"></span>
+          <a id="language" href={switchLink} aria-label={t('切换为简体中文', 'Switch to English')}>
+            <Globe />
+            <span>{t('EN', '中')}</span>
+          </a>
+          <button id="theme" aria-label={t('Toggle color theme', '切换深浅主题')}>
+            <Moon class="moon" />
+            <Sun class="sun" />
+          </button>
+          <details class="mobile">
+            <summary aria-label={t('Menu', '菜单')}>
+              <Menu class="open" />
+              <X class="close" />
+            </summary>
+            <nav class="dropdown">
+              {pages.slice(0, -1).map((p) => (
+                <a aria-current={page === p ? 'page' : undefined} href={href(lang, p)}>
+                  {label(p, lang)}
+                </a>
+              ))}
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <slot />
+    </main>
+    <footer class="wrap flex justify-between flex-wrap items-center gap-5">
+      <span>
+        © {new Date().getUTCFullYear()} {settings.title}
+      </span>
+      <div class="flex items-center gap-6">
+        {settings.github && (
+          <a href={settings.github}>
+            GitHub <ArrowUpRight size={15} />
+          </a>
+        )}
+        <a href={asset('rss.xml')}>
+          <Rss size={15} /> RSS
+        </a>
+        <a href={href(lang, 'contact')}>{label('contact', lang)}</a>
+      </div>
+    </footer>
+    <dialog
+      class="search"
+      aria-label={t('Site search', '全站搜索')}
+      data-empty={t('No results found.', '没有找到相关内容。')}
+      data-failed={t('Could not load the index. Reopen search to retry.', '搜索加载失败，请重新打开。')}
+    >
+      <form method="dialog" class="flex items-center gap-3">
+        <Search size={21} />
+        <input
+          type="search"
+          autofocus
+          placeholder={t('Search this site…', '搜索全站…')}
+          aria-label={t('Search this site', '搜索全站')}
+        />
+        <button aria-label={t('Close', '关闭')}>
+          <X size={20} />
+        </button>
+      </form>
+      <div id="results" aria-live="polite"></div>
+    </dialog>
+    <script>
+      import '../lib/navigation'
+    </script>
+  </body>
+</html>

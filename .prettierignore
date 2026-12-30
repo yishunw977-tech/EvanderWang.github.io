@@ -1,0 +1,6 @@
+dist
+public
+content
+src/generated.json
+package-lock.json
+.pages.yml

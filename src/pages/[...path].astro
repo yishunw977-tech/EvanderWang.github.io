@@ -1,0 +1,48 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Detail from '../components/Detail.astro'
+import Profile from '../components/Profile.astro'
+import Collection from '../components/Collection.astro'
+import { sections } from '../lib/site'
+import type { Kind } from '../lib/schema'
+import Home from '../components/Home.astro'
+import { pages, langs, items, collection, year, unique, type Page } from '../lib/site'
+import type { Lang } from '../lib/dates'
+import type { Item } from '../lib/schema'
+interface Props {
+  lang: Lang
+  page: Page
+  archive?: string
+  row?: Item
+}
+export function getStaticPaths() {
+  const output: { params: { path?: string }; props: Props }[] = []
+  for (const lang of langs) {
+    const add = (page: Page, slug?: string, row?: Item, archive?: string) => {
+      const path = [lang === 'zh' ? 'zh' : '', page === 'home' ? '' : page, slug]
+        .filter(Boolean)
+        .join('/')
+      output.push({ params: { path: path || undefined }, props: { lang, page, row, archive } })
+    }
+    for (const page of pages) add(page)
+    for (const row of items) add(row.kind, row.slug, row)
+    for (const page of ['writing', 'travel'] as const) {
+      for (const y of unique(collection(page).map(year))) add(page, 'year/' + y, undefined, y)
+    }
+  }
+  return output
+}
+const { lang, page, row, archive } = Astro.props
+---
+
+<Layout {lang} {page} {row} {archive}>
+  {row ? (
+    <Detail {row} {lang} />
+  ) : page === 'home' ? (
+    <Home {lang} />
+  ) : sections.includes(page as Kind) ? (
+    <Collection {lang} page={page as Kind} {archive} />
+  ) : (
+    <Profile {lang} {page} />
+  )}
+</Layout>

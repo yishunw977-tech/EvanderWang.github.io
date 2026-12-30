@@ -1,0 +1,490 @@
+media:
+  name: media
+  label: Media Library · Remove private details & GPS before upload
+  input: content/media
+  output: /media
+  extensions: [jpg, jpeg, png, webp, avif]
+  rename: random
+  maxsize: 10MB
+settings:
+  content: { merge: true }
+components:
+  id: { type: uuid, options: { generate: false } }
+  title: { type: string, label: Title, required: true }
+  slug:
+    type: string
+    label: URL slug
+    required: true
+    pattern: { regex: '^[a-z0-9]+(-[a-z0-9]+)*$', message: Use lowercase letters or digits separated by hyphens. }
+    description: Keep this unique and stable. Use a separate slug for each translation.
+  language: { type: select, label: Language, options: { values: [en, zh] }, default: en, required: true }
+  tags: { type: string, label: Tags, list: true }
+  cover: { type: image, label: Cover image, description: Remove location metadata and private details before uploading. Originals enter public Git history. }
+  body: { type: rich-text, label: Body, description: Use Source mode for math and fenced code. Only upload images cleared for public release. }
+  draft: { type: boolean, label: Draft, default: true, description: Turn off and save to publish. Draft files and uploads in a public repository are public on GitHub. }
+  featured: { type: boolean, label: Featured, default: false }
+  published: { type: string, readonly: true, label: First published (UTC), description: Set by GitHub Actions after publication. }
+  updated: { type: string, readonly: true, label: Last edited (UTC) }
+  privacy: { type: image, description: "Before uploading remove names, addresses, messages, barcodes, tracking numbers and GPS. Uploads are public immediately." }
+  date:
+    type: string
+    description: "Use YYYY, YYYY-MM or YYYY-MM-DD. Match the precision above."
+    pattern: { regex: '^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$', message: "Enter a year, month or full date." }
+  country:
+    type: select
+    label: Country / Territory
+    options:
+      values:
+        - { value: "AF", label: "Afghanistan" }
+        - { value: "AX", label: "Åland Islands" }
+        - { value: "AL", label: "Albania" }
+        - { value: "DZ", label: "Algeria" }
+        - { value: "AS", label: "American Samoa" }
+        - { value: "AD", label: "Andorra" }
+        - { value: "AO", label: "Angola" }
+        - { value: "AI", label: "Anguilla" }
+        - { value: "AQ", label: "Antarctica" }
+        - { value: "AG", label: "Antigua & Barbuda" }
+        - { value: "AR", label: "Argentina" }
+        - { value: "AM", label: "Armenia" }
+        - { value: "AW", label: "Aruba" }
+        - { value: "AU", label: "Australia" }
+        - { value: "AT", label: "Austria" }
+        - { value: "AZ", label: "Azerbaijan" }
+        - { value: "BS", label: "Bahamas" }
+        - { value: "BH", label: "Bahrain" }
+        - { value: "BD", label: "Bangladesh" }
+        - { value: "BB", label: "Barbados" }
+        - { value: "BY", label: "Belarus" }
+        - { value: "BE", label: "Belgium" }
+        - { value: "BZ", label: "Belize" }
+        - { value: "BJ", label: "Benin" }
+        - { value: "BM", label: "Bermuda" }
+        - { value: "BT", label: "Bhutan" }
+        - { value: "BO", label: "Bolivia" }
+        - { value: "BA", label: "Bosnia & Herzegovina" }
+        - { value: "BW", label: "Botswana" }
+        - { value: "BV", label: "Bouvet Island" }
+        - { value: "BR", label: "Brazil" }
+        - { value: "IO", label: "British Indian Ocean Territory" }
+        - { value: "VG", label: "British Virgin Islands" }
+        - { value: "BN", label: "Brunei" }
+        - { value: "BG", label: "Bulgaria" }
+        - { value: "BF", label: "Burkina Faso" }
+        - { value: "BI", label: "Burundi" }
+        - { value: "KH", label: "Cambodia" }
+        - { value: "CM", label: "Cameroon" }
+        - { value: "CA", label: "Canada" }
+        - { value: "CV", label: "Cape Verde" }
+        - { value: "BQ", label: "Caribbean Netherlands" }
+        - { value: "KY", label: "Cayman Islands" }
+        - { value: "CF", label: "Central African Republic" }
+        - { value: "TD", label: "Chad" }
+        - { value: "CL", label: "Chile" }
+        - { value: "CN", label: "China" }
+        - { value: "CX", label: "Christmas Island" }
+        - { value: "CC", label: "Cocos (Keeling) Islands" }
+        - { value: "CO", label: "Colombia" }
+        - { value: "KM", label: "Comoros" }
+        - { value: "CG", label: "Congo - Brazzaville" }
+        - { value: "CD", label: "Congo - Kinshasa" }
+        - { value: "CK", label: "Cook Islands" }
+        - { value: "CR", label: "Costa Rica" }
+        - { value: "CI", label: "Côte d’Ivoire" }
+        - { value: "HR", label: "Croatia" }
+        - { value: "CU", label: "Cuba" }
+        - { value: "CW", label: "Curaçao" }
+        - { value: "CY", label: "Cyprus" }
+        - { value: "CZ", label: "Czechia" }
+        - { value: "DK", label: "Denmark" }
+        - { value: "DJ", label: "Djibouti" }
+        - { value: "DM", label: "Dominica" }
+        - { value: "DO", label: "Dominican Republic" }
+        - { value: "EC", label: "Ecuador" }
+        - { value: "EG", label: "Egypt" }
+        - { value: "SV", label: "El Salvador" }
+        - { value: "GQ", label: "Equatorial Guinea" }
+        - { value: "ER", label: "Eritrea" }
+        - { value: "EE", label: "Estonia" }
+        - { value: "SZ", label: "Eswatini" }
+        - { value: "ET", label: "Ethiopia" }
+        - { value: "FK", label: "Falkland Islands" }
+        - { value: "FO", label: "Faroe Islands" }
+        - { value: "FJ", label: "Fiji" }
+        - { value: "FI", label: "Finland" }
+        - { value: "FR", label: "France" }
+        - { value: "GF", label: "French Guiana" }
+        - { value: "PF", label: "French Polynesia" }
+        - { value: "TF", label: "French Southern Territories" }
+        - { value: "GA", label: "Gabon" }
+        - { value: "GM", label: "Gambia" }
+        - { value: "GE", label: "Georgia" }
+        - { value: "DE", label: "Germany" }
+        - { value: "GH", label: "Ghana" }
+        - { value: "GI", label: "Gibraltar" }
+        - { value: "GR", label: "Greece" }
+        - { value: "GL", label: "Greenland" }
+        - { value: "GD", label: "Grenada" }
+        - { value: "GP", label: "Guadeloupe" }
+        - { value: "GU", label: "Guam" }
+        - { value: "GT", label: "Guatemala" }
+        - { value: "GG", label: "Guernsey" }
+        - { value: "GN", label: "Guinea" }
+        - { value: "GW", label: "Guinea-Bissau" }
+        - { value: "GY", label: "Guyana" }
+        - { value: "HT", label: "Haiti" }
+        - { value: "HM", label: "Heard & McDonald Islands" }
+        - { value: "HN", label: "Honduras" }
+        - { value: "HK", label: "Hong Kong SAR China" }
+        - { value: "HU", label: "Hungary" }
+        - { value: "IS", label: "Iceland" }
+        - { value: "IN", label: "India" }
+        - { value: "ID", label: "Indonesia" }
+        - { value: "IR", label: "Iran" }
+        - { value: "IQ", label: "Iraq" }
+        - { value: "IE", label: "Ireland" }
+        - { value: "IM", label: "Isle of Man" }
+        - { value: "IL", label: "Israel" }
+        - { value: "IT", label: "Italy" }
+        - { value: "JM", label: "Jamaica" }
+        - { value: "JP", label: "Japan" }
+        - { value: "JE", label: "Jersey" }
+        - { value: "JO", label: "Jordan" }
+        - { value: "KZ", label: "Kazakhstan" }
+        - { value: "KE", label: "Kenya" }
+        - { value: "KI", label: "Kiribati" }
+        - { value: "XK", label: "Kosovo" }
+        - { value: "KW", label: "Kuwait" }
+        - { value: "KG", label: "Kyrgyzstan" }
+        - { value: "LA", label: "Laos" }
+        - { value: "LV", label: "Latvia" }
+        - { value: "LB", label: "Lebanon" }
+        - { value: "LS", label: "Lesotho" }
+        - { value: "LR", label: "Liberia" }
+        - { value: "LY", label: "Libya" }
+        - { value: "LI", label: "Liechtenstein" }
+        - { value: "LT", label: "Lithuania" }
+        - { value: "LU", label: "Luxembourg" }
+        - { value: "MO", label: "Macao SAR China" }
+        - { value: "MG", label: "Madagascar" }
+        - { value: "MW", label: "Malawi" }
+        - { value: "MY", label: "Malaysia" }
+        - { value: "MV", label: "Maldives" }
+        - { value: "ML", label: "Mali" }
+        - { value: "MT", label: "Malta" }
+        - { value: "MH", label: "Marshall Islands" }
+        - { value: "MQ", label: "Martinique" }
+        - { value: "MR", label: "Mauritania" }
+        - { value: "MU", label: "Mauritius" }
+        - { value: "YT", label: "Mayotte" }
+        - { value: "MX", label: "Mexico" }
+        - { value: "FM", label: "Micronesia" }
+        - { value: "MD", label: "Moldova" }
+        - { value: "MC", label: "Monaco" }
+        - { value: "MN", label: "Mongolia" }
+        - { value: "ME", label: "Montenegro" }
+        - { value: "MS", label: "Montserrat" }
+        - { value: "MA", label: "Morocco" }
+        - { value: "MZ", label: "Mozambique" }
+        - { value: "MM", label: "Myanmar (Burma)" }
+        - { value: "NA", label: "Namibia" }
+        - { value: "NR", label: "Nauru" }
+        - { value: "NP", label: "Nepal" }
+        - { value: "NL", label: "Netherlands" }
+        - { value: "NC", label: "New Caledonia" }
+        - { value: "NZ", label: "New Zealand" }
+        - { value: "NI", label: "Nicaragua" }
+        - { value: "NE", label: "Niger" }
+        - { value: "NG", label: "Nigeria" }
+        - { value: "NU", label: "Niue" }
+        - { value: "NF", label: "Norfolk Island" }
+        - { value: "KP", label: "North Korea" }
+        - { value: "MK", label: "North Macedonia" }
+        - { value: "MP", label: "Northern Mariana Islands" }
+        - { value: "NO", label: "Norway" }
+        - { value: "OM", label: "Oman" }
+        - { value: "PK", label: "Pakistan" }
+        - { value: "PW", label: "Palau" }
+        - { value: "PS", label: "Palestinian Territories" }
+        - { value: "PA", label: "Panama" }
+        - { value: "PG", label: "Papua New Guinea" }
+        - { value: "PY", label: "Paraguay" }
+        - { value: "PE", label: "Peru" }
+        - { value: "PH", label: "Philippines" }
+        - { value: "PN", label: "Pitcairn Islands" }
+        - { value: "PL", label: "Poland" }
+        - { value: "PT", label: "Portugal" }
+        - { value: "PR", label: "Puerto Rico" }
+        - { value: "QA", label: "Qatar" }
+        - { value: "RE", label: "Réunion" }
+        - { value: "RO", label: "Romania" }
+        - { value: "RU", label: "Russia" }
+        - { value: "RW", label: "Rwanda" }
+        - { value: "WS", label: "Samoa" }
+        - { value: "SM", label: "San Marino" }
+        - { value: "ST", label: "São Tomé & Príncipe" }
+        - { value: "SA", label: "Saudi Arabia" }
+        - { value: "SN", label: "Senegal" }
+        - { value: "RS", label: "Serbia" }
+        - { value: "SC", label: "Seychelles" }
+        - { value: "SL", label: "Sierra Leone" }
+        - { value: "SG", label: "Singapore" }
+        - { value: "SX", label: "Sint Maarten" }
+        - { value: "SK", label: "Slovakia" }
+        - { value: "SI", label: "Slovenia" }
+        - { value: "SB", label: "Solomon Islands" }
+        - { value: "SO", label: "Somalia" }
+        - { value: "ZA", label: "South Africa" }
+        - { value: "GS", label: "South Georgia & South Sandwich Islands" }
+        - { value: "KR", label: "South Korea" }
+        - { value: "SS", label: "South Sudan" }
+        - { value: "ES", label: "Spain" }
+        - { value: "LK", label: "Sri Lanka" }
+        - { value: "BL", label: "St. Barthélemy" }
+        - { value: "SH", label: "St. Helena" }
+        - { value: "KN", label: "St. Kitts & Nevis" }
+        - { value: "LC", label: "St. Lucia" }
+        - { value: "MF", label: "St. Martin" }
+        - { value: "PM", label: "St. Pierre & Miquelon" }
+        - { value: "VC", label: "St. Vincent & Grenadines" }
+        - { value: "SD", label: "Sudan" }
+        - { value: "SR", label: "Suriname" }
+        - { value: "SJ", label: "Svalbard & Jan Mayen" }
+        - { value: "SE", label: "Sweden" }
+        - { value: "CH", label: "Switzerland" }
+        - { value: "SY", label: "Syria" }
+        - { value: "TW", label: "Taiwan" }
+        - { value: "TJ", label: "Tajikistan" }
+        - { value: "TZ", label: "Tanzania" }
+        - { value: "TH", label: "Thailand" }
+        - { value: "TL", label: "Timor-Leste" }
+        - { value: "TG", label: "Togo" }
+        - { value: "TK", label: "Tokelau" }
+        - { value: "TO", label: "Tonga" }
+        - { value: "TT", label: "Trinidad & Tobago" }
+        - { value: "TN", label: "Tunisia" }
+        - { value: "TR", label: "Türkiye" }
+        - { value: "TM", label: "Turkmenistan" }
+        - { value: "TC", label: "Turks & Caicos Islands" }
+        - { value: "TV", label: "Tuvalu" }
+        - { value: "UM", label: "U.S. Outlying Islands" }
+        - { value: "VI", label: "U.S. Virgin Islands" }
+        - { value: "UG", label: "Uganda" }
+        - { value: "UA", label: "Ukraine" }
+        - { value: "AE", label: "United Arab Emirates" }
+        - { value: "GB", label: "United Kingdom" }
+        - { value: "US", label: "United States" }
+        - { value: "UY", label: "Uruguay" }
+        - { value: "UZ", label: "Uzbekistan" }
+        - { value: "VU", label: "Vanuatu" }
+        - { value: "VA", label: "Vatican City" }
+        - { value: "VE", label: "Venezuela" }
+        - { value: "VN", label: "Vietnam" }
+        - { value: "WF", label: "Wallis & Futuna" }
+        - { value: "EH", label: "Western Sahara" }
+        - { value: "YE", label: "Yemen" }
+        - { value: "ZM", label: "Zambia" }
+        - { value: "ZW", label: "Zimbabwe" }
+content:
+  - name: articles
+    label: Articles
+    type: collection
+    path: content/writing
+    filename: '{id}.md'
+    subfolders: false
+    operations: { rename: false }
+    view:
+      fields: [title, language, draft, updatedAt]
+      sort: [updatedAt, publishedAt, title]
+      default: { sort: updatedAt, order: desc }
+    fields:
+      - { name: id, component: id }
+      - { name: title, component: title }
+      - { name: subtitle, type: string }
+      - { name: slug, component: slug }
+      - { name: language, component: language }
+      - { name: translationKey, type: string, label: Translation key, description: Use the same key on both language versions. Leave empty for unpaired posts. }
+      - { name: author, type: string, default: Evander Wang, required: true }
+      - { name: category, type: select, required: true, options: { values: [Technology, Artificial Intelligence, Society, Education, Travel, Life, Reflections, Others] } }
+      - { name: summary, type: text, required: true }
+      - { name: coverImage, component: cover }
+      - { name: tags, component: tags }
+      - { name: body, component: body }
+      - { name: featured, component: featured }
+      - { name: draft, component: draft }
+      - { name: publishedAt, component: published }
+      - { name: updatedAt, component: updated }
+  - name: travel
+    label: Travel
+    type: collection
+    path: content/travel
+    filename: '{id}.md'
+    subfolders: false
+    operations: { rename: false }
+    view:
+      fields: [title, startDate, draft, updatedAt]
+      sort: [updatedAt, startDate, publishedAt, title]
+      default: { sort: updatedAt, order: desc }
+    fields:
+      - { name: id, component: id }
+      - { name: title, component: title }
+      - { name: slug, component: slug }
+      - { name: language, component: language }
+      - { name: country, component: country, required: true }
+      - { name: region, label: Region / Province, type: string }
+      - { name: continent, type: select, required: true, options: { values: [Africa, Asia, Europe, North America, South America, Oceania, Antarctica] } }
+      - { name: cities, type: string, list: true }
+      - { name: datePrecision, label: Travel date precision, type: select, options: { values: [day, month, year] }, required: true }
+      - { name: startDate, label: Actual start, component: date, required: true }
+      - { name: endDate, label: Actual end (optional), component: date }
+      - { name: coverImage, component: cover }
+      - { name: gallery, component: cover, label: Gallery, options: { multiple: true } }
+      - { name: transportation, type: string, list: true }
+      - { name: placesVisited, type: string, list: true }
+      - { name: description, type: text }
+      - { name: body, component: body, label: Journey content }
+      - { name: tags, component: tags }
+      - { name: featured, component: featured }
+      - { name: draft, component: draft, description: Publish only after returning. A public repository is never private. }
+      - { name: publishedAt, component: published }
+      - { name: updatedAt, component: updated }
+  - name: postcards
+    label: Postcards
+    type: collection
+    path: content/postcards
+    filename: '{id}.md'
+    subfolders: false
+    operations: { rename: false }
+    view:
+      fields: [title, direction, draft, updatedAt]
+      sort: [updatedAt, publishedAt, title]
+      default: { sort: updatedAt, order: desc }
+    fields:
+      - { name: id, component: id }
+      - { name: title, component: title }
+      - { name: slug, component: slug }
+      - { name: language, component: language }
+      - { name: direction, type: select, required: true, options: { values: [Received, Sent] } }
+      - { name: country, component: country, required: true, description: Origin if received or destination if sent. }
+      - { name: city, type: string }
+      - { name: otherCountry, component: country, label: Other end of mail route (optional), description: Country only. Leave blank to hide this route. }
+      - { name: sentDate, type: date, default: "", options: { format: yyyy-MM-dd } }
+      - { name: receivedDate, type: date, default: "", options: { format: yyyy-MM-dd } }
+      - { name: postcardImage, component: privacy, label: Postcard image, required: true }
+      - { name: stampImage, component: privacy, label: Stamp image }
+      - { name: postmarkImage, component: privacy, label: Postmark image }
+      - { name: distance, type: number, label: Distance (km) }
+      - { name: description, type: text, description: Only write your own public notes. }
+      - { name: collection, type: string }
+      - { name: tags, component: tags }
+      - { name: draft, component: draft }
+      - { name: publishedAt, component: published }
+      - { name: updatedAt, component: updated }
+  - name: projects
+    label: Projects
+    type: collection
+    path: content/projects
+    filename: '{id}.md'
+    subfolders: false
+    operations: { rename: false }
+    view:
+      fields: [title, featured, draft, updatedAt]
+      sort: [updatedAt, publishedAt, title]
+      default: { sort: updatedAt, order: desc }
+    fields:
+      - { name: id, component: id }
+      - { name: title, component: title }
+      - { name: slug, component: slug }
+      - { name: language, component: language }
+      - { name: summary, type: text, label: Overview }
+      - { name: motivation, type: text }
+      - { name: stack, type: string, list: true, label: Technology stack }
+      - { name: coverImage, component: cover }
+      - { name: gallery, component: cover, label: Screenshots, options: { multiple: true } }
+      - { name: challenges, type: text }
+      - { name: lessons, type: text, label: Lessons learned }
+      - { name: github, type: string, label: GitHub HTTPS link }
+      - { name: demo, type: string, label: Live demo HTTPS link }
+      - { name: body, component: body }
+      - { name: featured, component: featured }
+      - { name: draft, component: draft }
+      - { name: publishedAt, component: published }
+      - { name: updatedAt, component: updated }
+  - name: bookshelf
+    label: Bookshelf
+    type: collection
+    path: content/bookshelf
+    filename: '{id}.md'
+    subfolders: false
+    operations: { rename: false }
+    view:
+      fields: [title, status, draft, updatedAt]
+      sort: [updatedAt, title]
+      default: { sort: updatedAt, order: desc }
+    fields:
+      - { name: id, component: id }
+      - { name: title, component: title }
+      - { name: slug, component: slug }
+      - { name: language, component: language }
+      - { name: medium, type: select, required: true, options: { values: [Book, Film, Documentary] } }
+      - { name: author, type: string, label: Author or director }
+      - { name: coverImage, component: cover }
+      - { name: status, type: select, required: true, options: { values: [Reading, Completed, Want to Read] } }
+      - { name: rating, type: select, options: { values: ["1", "2", "3", "4", "5"] } }
+      - { name: body, component: body, label: Personal notes }
+      - { name: draft, component: draft }
+      - { name: publishedAt, component: published }
+      - { name: updatedAt, component: updated }
+  - name: now
+    label: Now
+    type: file
+    path: content/now.yml
+    operations: { delete: false }
+    fields:
+      - { name: learning, type: text }
+      - { name: learningZh, type: text }
+      - { name: reading, type: text }
+      - { name: readingZh, type: text }
+      - { name: building, type: text }
+      - { name: buildingZh, type: text }
+      - { name: following, type: text }
+      - { name: followingZh, type: text }
+      - { name: updatedAt, component: updated }
+  - name: about
+    label: About
+    type: file
+    path: content/about.yml
+    operations: { delete: false }
+    fields:
+      - { name: intro, type: string, required: true }
+      - { name: introZh, type: string, required: true }
+      - { name: tagline, type: text, required: true }
+      - { name: taglineZh, type: text, required: true }
+      - { name: bio, type: text, required: true }
+      - { name: bioZh, type: text, required: true }
+      - { name: more, type: text }
+      - { name: moreZh, type: text }
+      - { name: interests, type: string, list: true }
+      - { name: interestsZh, type: string, list: true }
+      - { name: education, type: text }
+      - { name: educationZh, type: text }
+      - { name: skills, type: string, list: true }
+      - { name: skillsZh, type: string, list: true }
+      - { name: aspirations, type: text }
+      - { name: aspirationsZh, type: text }
+  - name: settings
+    label: Site Settings
+    type: file
+    path: content/settings.yml
+    operations: { delete: false }
+    fields:
+      - { name: title, type: string, required: true }
+      - { name: github, type: string, label: Public GitHub HTTPS link }
+      - { name: email, type: string, label: Public email (optional) }
+      - name: links
+        type: object
+        label: Public links
+        list: true
+        fields:
+          - { name: label, type: string, required: true }
+          - { name: url, type: string, required: true, description: HTTPS only }
