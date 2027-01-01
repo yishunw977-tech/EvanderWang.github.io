@@ -1,0 +1,83 @@
+---
+import { asset } from '../lib/site'
+---
+
+<div class="landscape" aria-hidden="true">
+  <img
+    class="illustration"
+    src={asset('art/alps-1536.webp')}
+    srcset={asset('art/alps-800.webp') + ' 800w, ' + asset('art/alps-1536.webp') + ' 1536w'}
+    sizes="(max-width: 760px) 100vw, 55vw"
+    alt=""
+    width="1536"
+    height="1024"
+    fetchpriority="high"
+  />
+  <svg viewBox="0 0 1536 1024" fill="none" class="flight">
+    <path
+      d="M 85 407 C 119 306 432 342 440 197 C 444 99 275 160 353 235 C 426 305 626 254 759 209"
+      stroke="var(--accent)"
+      stroke-width="3.5"
+      stroke-linecap="round"
+      stroke-dasharray="11 15"
+    />
+    <circle cx="85" cy="407" r="9" fill="var(--accent)" />
+  </svg>
+  <svg viewBox="0 0 240 150" fill="none" stroke="currentColor" class="postmark">
+    <defs>
+      <path id="ring" d="M 21,75 a54,54 0 1,1 108,0 a54,54 0 1,1 -108,0" />
+    </defs>
+    <g transform="rotate(-18 75 75)" stroke-width="2.5">
+      <circle cx="75" cy="75" r="70" />
+      <circle cx="75" cy="75" r="48" />
+      <text
+        stroke="none"
+        fill="currentColor"
+        font-size="17"
+        font-family="JetBrains,monospace"
+        letter-spacing="2.4"
+        font-weight="700"
+      >
+        <textPath href="#ring" startOffset="2%">
+          EVANDER WANG ✦ AIR MAIL ✦{' '}
+        </textPath>
+      </text>
+      <path fill="currentColor" stroke="none" d="M39 72 107 49 86 105 71 84 64 94 62 80 94 58 57 76Z" />
+    </g>
+    {[0, 1, 2, 3, 4].map((i) => (
+      <path
+        transform={'translate(0 ' + i * 13 + ')'}
+        d="M151 44 Q173 34 195 44 T238 44"
+        stroke-width="3"
+      />
+    ))}
+  </svg>
+</div>
+<style>
+  .landscape {
+    position: relative;
+    isolation: auto;
+  }
+  .flight {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+  }
+  .postmark {
+    position: absolute;
+    width: 24%;
+    bottom: -4%;
+    right: 2%;
+    transform: rotate(-11deg);
+    color: #274771;
+    opacity: 0.74;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(html:not([data-theme='light'])) .postmark {
+      color: #9cbde9;
+    }
+  }
+  :global(html[data-theme='dark']) .postmark {
+    color: #9cbde9;
+  }
+</style>

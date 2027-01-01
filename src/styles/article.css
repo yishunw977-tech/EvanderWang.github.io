@@ -1,0 +1,165 @@
+.reader {
+  max-width: 740px;
+  margin-inline: auto;
+}
+.reader h1 {
+  font-size: clamp(36px, 4.6vw, 61px);
+}
+.reader figure {
+  text-align: center;
+  margin-block: 30px;
+}
+.reader img,
+.reader button[data-preview] {
+  margin-inline: auto;
+}
+.reader button[data-preview] {
+  cursor: zoom-in;
+}
+.reader figcaption,
+.metadata,
+.tags {
+  color: var(--muted);
+  font-size: 15px;
+}
+.metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 22px;
+}
+.facts {
+  margin: 30px 0;
+}
+.facts > div {
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.facts dt {
+  color: var(--muted);
+}
+.article-toc {
+  border-left: 2px solid var(--accent);
+  padding: 4px 20px;
+  margin: 32px 0;
+}
+.article-toc summary::before {
+  content: '+';
+  color: var(--accent);
+  margin-right: 0.6em;
+}
+.article-toc[open] summary::before {
+  content: '−';
+}
+.article-toc summary {
+  font-weight: 600;
+}
+.article-toc a {
+  display: block;
+  margin: 6px 0;
+  color: var(--soft);
+}
+.article-toc a:hover {
+  color: var(--accent);
+}
+.article-toc .h3 {
+  padding-left: 1em;
+}
+.article-toc .h4 {
+  padding-left: 2em;
+}
+.prose {
+  font-size: clamp(17px, 1.35vw, 19px);
+  line-height: 1.85;
+  letter-spacing: -0.006em;
+}
+.prose > * {
+  margin-bottom: 1.4em;
+}
+.prose :is(h1, h2, h3, h4) {
+  margin: 1.8em 0 0.75em;
+  font-weight: 650;
+  scroll-margin-top: 45px;
+}
+.prose h1,
+.prose h2 {
+  font-size: 1.65em;
+}
+.prose h3 {
+  font-size: 1.35em;
+}
+.prose a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: var(--accent);
+}
+.prose ul {
+  list-style: disc;
+}
+.prose ol {
+  list-style: decimal;
+}
+.prose :is(ul, ol) {
+  padding-left: 1.5em;
+}
+.prose blockquote {
+  font-size: 1.1em;
+  color: var(--soft);
+  border-left: 3px solid var(--accent);
+  padding-left: 1.35em;
+}
+.prose table {
+  display: block;
+  white-space: nowrap;
+  overflow-x: auto;
+}
+.prose :is(td, th) {
+  padding: 0.4em 0.9em;
+  border: 1px solid var(--line);
+}
+.prose pre,
+.prose .katex-display {
+  overflow: auto;
+  padding: 1em;
+  border-radius: 9px;
+  line-height: 1.5;
+}
+.prose code {
+  font-family: JetBrains, monospace;
+  font-size: 0.89em;
+}
+.prose :not(pre) > code {
+  background: var(--tint);
+  padding: 0.1em 0.3em;
+  border-radius: 4px;
+}
+#progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--accent);
+  transform-origin: left;
+  z-index: 12;
+}
+.adjacent {
+  border-top: 1px solid var(--line);
+  padding-top: 28px;
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+}
+.adjacent a {
+  font-weight: 550;
+  max-width: 48%;
+}
+.adjacent small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}
+.adjacent a:last-child:not(:only-child) {
+  text-align: right;
+}

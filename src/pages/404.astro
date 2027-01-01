@@ -1,0 +1,121 @@
+---
+import Layout from '../layouts/Layout.astro'
+import { href, asset } from '../lib/site'
+import { ArrowLeft } from '@lucide/astro'
+---
+
+<Layout lang="en" page="home" error>
+  <div class="lost">
+    <div class="card" aria-hidden="true">
+      <div>
+        <small>POST CARD</small>
+        <img src={asset('art/alps-800.webp')} alt="" width="190" height="128" />
+      </div>
+      <div class="address">
+        <span>EW</span>
+        <i></i>
+        <i></i>
+        <i></i>
+      </div>
+      <strong>RETURN TO SENDER</strong>
+    </div>
+    <h1>404 — This page couldn't be delivered.</h1>
+    <a class="button primary" id="back" href={href('en')}>
+      <ArrowLeft size={18} /> Back home
+    </a>
+  </div>
+</Layout>
+<script>
+  try {
+    if (localStorage.getItem('ew-lang') === 'zh') {
+      document.querySelector('.lost h1')!.textContent = '404 — 这个页面无法投递。'
+      document.getElementById('back')!.textContent = '返回首页'
+    }
+  } catch {}
+</script>
+<style>
+  .lost {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 90px 0;
+  }
+  h1 {
+    max-width: 690px;
+    font-size: clamp(32px, 4vw, 50px);
+  }
+  .card {
+    box-sizing: border-box;
+    position: relative;
+    background: #fffdf4;
+    color: #40465a;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6%;
+    width: min(94%, 500px);
+    aspect-ratio: 1.65;
+    align-items: center;
+    padding: 5%;
+    box-shadow:
+      0 10px 40px #25170e22,
+      0 2px 5px #543b2712;
+    transform: rotate(-6deg);
+    font: 600 16px JetBrains;
+    border: 1px solid #ebe3cb;
+    container-type: inline-size;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    padding: 6px;
+    background: repeating-linear-gradient(
+      130deg,
+      #ae443e 0 11px,
+      transparent 11px 22px,
+      #235084 22px 33px,
+      transparent 33px 44px
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+  .card img {
+    mix-blend-mode: multiply;
+  }
+  .address {
+    border-left: 1px solid #a3927f;
+    padding-left: 9%;
+  }
+  span {
+    display: block;
+    width: 15cqw;
+    aspect-ratio: 0.88;
+    margin: 0 0 5cqw auto;
+    line-height: 14cqw;
+    background: #b4cada;
+    color: #17406c;
+    border: 4px dotted #fffdf4;
+  }
+  i {
+    display: block;
+    border-bottom: 1px solid #b8a894;
+    margin-top: 6cqw;
+  }
+  strong {
+    position: absolute;
+    top: 46%;
+    left: 18%;
+    font-size: 6cqw;
+    letter-spacing: -0.05em;
+    border: 4px double currentColor;
+    padding: 6px 10px;
+    color: #c23329;
+    transform: rotate(-12deg);
+    background: #fffaf0dc;
+  }
+</style>

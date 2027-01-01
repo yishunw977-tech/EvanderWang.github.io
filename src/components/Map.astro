@@ -1,0 +1,166 @@
+---
+import { Earth, Map, Minus, Plus, RotateCcw } from '@lucide/astro'
+import { translate } from '../lib/site'
+import type { Lang } from '../lib/dates'
+interface Props {
+  lang: Lang
+  travel: boolean
+}
+const { lang, travel } = Astro.props
+const t = translate(lang)
+---
+
+<section id="map-panel" hidden>
+  <div class="atlas" id="atlas">
+    <svg
+      viewBox="0 0 960 460"
+      role="img"
+      aria-label={t(
+        'World map. Use the country selector below for keyboard access.',
+        '世界地图，可用下方的国家选择框进行键盘操作。',
+      )}
+      id="world"
+    ></svg>
+    <div class="modes">
+      <button id="flat" aria-pressed="true" aria-label={t('World map', '世界地图')}>
+        <Map size={18} />
+      </button>
+      <button id="globe" aria-pressed="false" aria-label={t('Globe', '地球仪')}>
+        <Earth size={18} />
+      </button>
+    </div>
+    <div class="zooms">
+      {[
+        [Plus, 'in', t('Zoom in', '放大')],
+        [Minus, 'out', t('Zoom out', '缩小')],
+        [RotateCcw, 'reset', t('Reset map', '重置地图')],
+      ].map(([Icon, id, name]) => (
+        <button id={'zoom-' + id} aria-label={String(name)}>
+          <Icon size={18} />
+        </button>
+      ))}
+    </div>
+    <span id="hover-place" hidden></span>
+  </div>
+  <div class="caption flex flex-wrap gap-2 justify-between">
+    <span>
+      {travel ? t('Visited', '已到访') : t('Postcard origins and destinations', '明信片起点与终点')}
+    </span>
+    <p>
+      {t('Drag to rotate · Select a country or territory to filter', '拖动旋转 · 点选国家或地区进行筛选')}
+    </p>
+  </div>
+</section>
+<style>
+  .atlas {
+    position: relative;
+    background: color-mix(in srgb, var(--accent) 4%, var(--paper));
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+  }
+  #world {
+    width: 100%;
+    max-height: 500px;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+  }
+  #world:active {
+    cursor: grabbing;
+  }
+  #world :global(.land) {
+    fill: color-mix(in srgb, var(--ink) 13%, var(--tint));
+    stroke: var(--paper);
+    stroke-width: 0.55;
+    cursor: pointer;
+  }
+  #world :global(.graticule) {
+    stroke: var(--accent);
+    stroke-width: 0.45;
+    opacity: 0.2;
+    fill: none;
+  }
+  #world :global(.water) {
+    fill: color-mix(in srgb, var(--accent) 6%, var(--paper));
+    stroke: var(--line);
+  }
+  #world :global(.visited) {
+    fill: var(--accent);
+  }
+  #world :global(.chosen),
+  #world :global(.land:hover) {
+    fill: #eb8848;
+  }
+  #world :global(.pin) {
+    fill: var(--accent);
+    stroke: var(--panel);
+    stroke-width: 1.5;
+    cursor: pointer;
+  }
+  #world :global(.route) {
+    stroke: var(--accent);
+    fill: none;
+    stroke-dasharray: 5 3;
+    stroke-width: 2;
+    pointer-events: none;
+  }
+  .modes,
+  .zooms {
+    display: flex;
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    box-shadow: 0 2px 8px var(--shadow);
+  }
+  .zooms {
+    top: auto;
+    left: auto;
+    right: 15px;
+    bottom: 15px;
+    flex-direction: column;
+  }
+  button {
+    padding: 10px;
+  }
+  button[aria-pressed='true'] {
+    color: var(--accent);
+    background: var(--tint);
+    border-radius: 8px;
+  }
+  .caption {
+    margin: 13px 0 26px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .caption span::before {
+    content: '';
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-right: 7px;
+  }
+  #hover-place {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: var(--panel);
+    font-size: 14px;
+    padding: 5px 12px;
+    border-radius: 7px;
+    pointer-events: none;
+  }
+  @media (max-width: 720px) {
+    #world {
+      height: 320px;
+    }
+    .zooms {
+      flex-direction: row;
+    }
+  }
+</style>

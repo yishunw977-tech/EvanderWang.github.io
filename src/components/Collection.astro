@@ -1,0 +1,252 @@
+---
+import { Map as MapIcon, List, LayoutGrid, ArrowLeft, Rss } from '@lucide/astro'
+import {
+  asset,
+  category,
+  collection,
+  copy,
+  country,
+  href,
+  itemLink,
+  label,
+  translate,
+  unique,
+  year,
+} from '../lib/site'
+import type { Kind } from '../lib/schema'
+import type { Lang } from '../lib/dates'
+import Entry from './Entry.astro'
+import Atlas from './Map.astro'
+interface Props {
+  lang: Lang
+  page: Kind
+  archive?: string
+}
+const { lang, page, archive } = Astro.props
+const t = translate(lang)
+const all = collection(page)
+const rows = archive ? all.filter((r) => year(r) === archive) : all
+const journey = page === 'travel',
+  mail = page === 'postcards',
+  writing = page === 'writing'
+const years = unique(all.map(year)).sort().reverse()
+const empty = {
+  writing: t('No essays published yet', '还没有公开文章'),
+  travel: t('No journeys published yet', '还没有公开旅程'),
+  projects: t('No projects published yet', '还没有公开项目'),
+  bookshelf: t('No notes on the shelf yet', '书架上还没有公开笔记'),
+  postcards: t('No postcards on display yet', '还没有展出的明信片'),
+}
+const filters: [string, string, string[]][] = []
+if ((writing || journey || mail) && !archive) filters.push(['year', t('All years', '全部年份'), years])
+if (writing)
+  filters.push(
+    [
+      'category',
+      t('All categories', '全部分类'),
+      unique(rows.map((r) => (r.kind === 'writing' ? r.category : ''))),
+    ],
+    ['tags', t('All tags', '全部标签'), unique(rows.flatMap((r) => r.tags))],
+    ['language', t('All languages', '全部语言'), ['en', 'zh']],
+  )
+if (journey)
+  filters.push([
+    'continent',
+    t('All continents', '全部大洲'),
+    unique(rows.map((r) => (r.kind === 'travel' ? r.continent : ''))),
+  ])
+if (journey || mail)
+  filters.push([
+    'country',
+    t('All countries & territories', '全部国家和地区'),
+    unique(rows.map((r) => ('country' in r ? r.country : ''))),
+  ])
+if (mail) filters.push(['direction', t('Sent & received', '寄出和收到'), ['Sent', 'Received']])
+if (page === 'bookshelf')
+  filters.push(
+    ['medium', t('All media', '全部类型'), ['Book', 'Film', 'Documentary']],
+    ['status', t('All statuses', '全部状态'), ['Reading', 'Completed', 'Want to Read']],
+  )
+---
+
+<div class="page collection" data-kind={page}>
+  {archive && (
+    <a class="inline-link mb-6 muted" href={href(lang, page)}>
+      <ArrowLeft size={16} />
+      {label(page, lang)}
+    </a>
+  )}
+  <header class="intro flex flex-wrap items-end justify-between gap-5">
+    <div>
+      <h1>
+        {label(page, lang)}
+        {archive && ' · ' + archive}
+      </h1>
+      <p class="lead">{copy(lang)[page]}</p>
+    </div>
+    {(journey || mail) && (
+      <div class="switch">
+        <button id="show-map" aria-pressed="false">
+          <MapIcon size={17} />
+          {t('Map', '地图')}
+        </button>
+        <button id="show-list" aria-pressed="true">
+          {mail ? <LayoutGrid size={17} /> : <List size={17} />}
+          {mail ? t('Album', '集邮册') : t('List', '列表')}
+        </button>
+      </div>
+    )}
+    {writing && (
+      <a class="inline-link accent" href={asset('rss.xml')}>
+        <Rss size={16} /> RSS
+      </a>
+    )}
+  </header>
+  {journey && (
+    <aside id="memory" class="mb-7" hidden>
+      <h2>{t('On this day', '那年今日')}</h2>
+      {rows.map(
+        (r) =>
+          r.kind === 'travel' && (
+            <a hidden data-anniversary={r.startDate} href={itemLink(r, lang)}>
+              {year(r)} · {r.title}
+            </a>
+          ),
+      )}
+    </aside>
+  )}
+  {(journey || mail) && <Atlas {lang} travel={journey} />}
+  {(rows.length > 0 || journey || mail) && (
+    <div class="filters">
+      {filters.map(([name, title, options]) => (
+        <select data-key={name} aria-label={title}>
+          <option value="">{title}</option>
+          {options.map((v) => (
+            <option value={v}>{name === 'country' ? country(v, lang) : category(v, lang)}</option>
+          ))}
+        </select>
+      ))}
+      {journey && (
+        <select id="sort" aria-label={t('Sort journeys', '排序方式')}>
+          <option value="recent">{t('Recently Visited', '最近到访')}</option>
+          <option value="published">{t('Recently Published', '最近发布')}</option>
+          <option value="oldest">{t('Oldest Journey', '最早到访')}</option>
+          <option value="updated">{t('Recently Updated', '最近更新')}</option>
+        </select>
+      )}
+      <button class="accent" id="clear" hidden>
+        {t('Clear filters', '重置筛选')}
+      </button>
+    </div>
+  )}
+  {(mail || journey) && <p id="count" class="muted text-sm mb-6" aria-live="polite"></p>}
+  <div id="entries" class:list={{ album: mail }}>
+    {rows.map((row) => (
+      <Entry {row} {lang} />
+    ))}
+  </div>
+  <div class="empty" hidden={rows.length > 0}>
+    <img
+      src={asset('art/' + (page === 'bookshelf' ? 'writing' : page) + '.webp')}
+      class="illustration mb-3"
+      width="140"
+      height="140"
+      alt=""
+    />
+    <h2>{rows.length ? t('No matches for these filters', '没有符合筛选条件的内容') : empty[page]}</h2>
+    <a class="accent" href={href(lang)}>
+      {t('Back home', '返回首页')}
+    </a>
+  </div>
+  {!archive && (journey || writing) && years.length > 0 && (
+    <div class="section mt-8">
+      <h2>{t('Yearly archive', '年度归档')}</h2>
+      <div class="flex flex-wrap gap-5 mt-6">
+        {years.map((y) => (
+          <a href={href(lang, page, 'year/' + y)}>
+            {y} <span class="muted">({all.filter((r) => year(r) === y).length})</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  )}
+</div>
+<script>
+  import '../lib/collection'
+</script>
+<style>
+  .switch {
+    display: flex;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .switch button {
+    padding: 7px 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 15px;
+  }
+  .switch button[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .filters {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+  select {
+    font-size: 15px;
+    color: var(--soft);
+    background: var(--panel);
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    max-width: 100%;
+  }
+  select:hover {
+    border-color: var(--accent);
+  }
+  #sort {
+    margin-left: auto;
+  }
+  #memory {
+    background: var(--tint);
+    padding: 24px;
+    border-radius: 12px;
+  }
+  #memory h2 {
+    font-size: 21px;
+    margin-bottom: 8px;
+  }
+  #memory a:not([hidden]) {
+    color: var(--accent);
+    display: block;
+  }
+  @media (max-width: 700px) {
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .filters {
+      grid-auto-flow: dense;
+    }
+    select[data-key='country'] {
+      grid-column: 1 / -1;
+    }
+    #sort {
+      grid-column: 1 / -1;
+    }
+    select {
+      width: 100%;
+      padding: 10px 5px;
+      font-size: 14px;
+    }
+  }
+</style>

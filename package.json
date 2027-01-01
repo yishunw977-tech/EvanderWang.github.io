@@ -1,0 +1,77 @@
+{
+  "name": "evander-archive",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "prepare-content": "node scripts/prepare.mjs",
+    "precheck": "npm run prepare-content",
+    "prebuild": "npm run prepare-content",
+    "predev": "npm run prepare-content"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "@fontsource-variable/noto-sans-sc": "^6.0.1",
+    "@lucide/astro": "^1.97.0",
+    "@shikijs/rehype": "^4.8.3",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.5",
+    "d3-geo": "^3.1.2",
+    "d3-selection": "^3.0.1",
+    "d3-zoom": "^3.0.1",
+    "hast-util-to-string": "^3.0.1",
+    "i18n-iso-countries": "^7.14.0",
+    "katex": "^0.19.5",
+    "rehype-katex": "^7.0.1",
+    "rehype-sanitize": "^6.0.0",
+    "rehype-slug": "^6.0.0",
+    "rehype-stringify": "^10.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
+    "sharp": "^0.35.6",
+    "shiki": "^4.8.3",
+    "tailwindcss": "^4.3.5",
+    "topojson-client": "^3.1.0",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.2.0",
+    "world-atlas": "^2.0.2",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/d3-geo": "^3.1.1",
+    "@types/d3-selection": "^3.0.14",
+    "@types/d3-zoom": "^3.0.9",
+    "@types/geojson": "^7946.0.16",
+    "@types/hast": "^3.0.5",
+    "@types/node": "^26.6.12",
+    "@types/topojson-client": "^3.1.5",
+    "@types/topojson-specification": "^1.0.5",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "katex": "$katex",
+    "svgo": {
+      "css-select": "7.0.0",
+      "css-what": "8.1.0"
+    }
+  }
+}

@@ -1,0 +1,131 @@
+---
+import { ArrowUpRight, LockKeyhole } from '@lucide/astro'
+import { about, asset, label, local, now, settings, translate, type Page } from '../lib/site'
+import { date, type Lang } from '../lib/dates'
+interface Props {
+  page: Page
+  lang: Lang
+}
+const { page, lang } = Astro.props
+const t = translate(lang)
+const fields =
+  page === 'about'
+    ? [
+        ['interests', t('Interests', '兴趣')],
+        ['education', t('Education', '学习经历')],
+        ['skills', t('Skills', '技能')],
+        ['aspirations', t('Aspirations', '未来愿景')],
+      ]
+    : [
+        ['learning', t('Learning', '学习')],
+        ['reading', t('Reading', '阅读')],
+        ['building', t('Building', '开发')],
+        ['following', t('Following', '关注')],
+      ]
+const rows = fields.map(([key, title]) => ({
+  title,
+  value: local(page === 'about' ? about : now, key, lang),
+}))
+const contacts = [
+  ...(settings.github ? [{ label: 'GitHub', url: settings.github }] : []),
+  ...(settings.email ? [{ label: settings.email, url: 'mailto:' + settings.email }] : []),
+  ...settings.links,
+]
+const repo = process.env.GITHUB_REPOSITORY || 'yishunw977-tech/EvanderWang.github.io'
+---
+
+<div class="page narrow">
+  <header class="intro">
+    <h1>{label(page, lang)}</h1>
+    {page === 'about' && (
+      <div class="lead mt-8">
+        <p>{local(about, 'intro', lang)}</p>
+        <p>{local(about, 'bio', lang)}</p>
+        <p>{local(about, 'more', lang)}</p>
+      </div>
+    )}
+    {page === 'now' && (
+      <p class="muted">
+        {t('Last updated', '最后更新')} · {date(now.updatedAt, lang)}
+      </p>
+    )}
+  </header>
+  {(page === 'about' || page === 'now') && (
+    <div class="rows">
+      {rows.map(
+        ({ title, value }) =>
+          value && (
+            <section>
+              <h2>{title}</h2>
+              <p>{Array.isArray(value) ? value.join(' · ') : value}</p>
+            </section>
+          ),
+      )}
+    </div>
+  )}
+  {page === 'contact' && (
+    <>
+      <img class="illustration" src={asset('art/postcards.webp')} alt="" width="160" height="160" />
+      {contacts.map(({ url, label }) => (
+        <a class="contact" href={url}>
+          {label}
+          <ArrowUpRight size={22} />
+        </a>
+      ))}
+      {!contacts.length && (
+        <p class="lead">{t('No public contact details yet.', '暂未公开联系方式。')}</p>
+      )}
+    </>
+  )}
+  {page === 'admin' && (
+    <div class="admin">
+      <h2 class="flex items-center gap-3">
+        <LockKeyhole size={25} /> Pages CMS
+      </h2>
+      <p>
+        {t(
+          'Sign in with GitHub and open the repository below. Only authorized editors can write to it.',
+          '通过 GitHub 登录并打开下方仓库。仅授权编辑者可写入。',
+        )}
+      </p>
+      <code>{repo} · main</code>
+      <p>
+        {t(
+          'This repository is public. Drafts are hidden from the site, but files and original uploads can be read on GitHub.',
+          '这是公开仓库。草稿不会显示在网站上，但任何人都可能在 GitHub 看到文件和上传的原图。',
+        )}
+      </p>
+      <p>
+        {t(
+          'Before uploading, remove GPS metadata, addresses, real names, barcodes, tracking numbers and private messages. Share travel only after you return.',
+          '请在上传前移除定位元数据、地址、真实姓名、条形码、追踪号及私人通信，结束旅行后再公开记录。',
+        )}
+      </p>
+      <a class="button primary" href={'https://app.pagescms.org/github/' + repo + '/main/'}>
+        {t('Open Pages CMS', '打开 Pages CMS')} <ArrowUpRight size={18} />
+      </a>
+      <a class="inline-link ml-4" href="https://app.pagescms.org/">
+        {t('All projects', '全部仓库')}
+      </a>
+    </div>
+  )}
+</div>
+<style>
+  .contact {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 24px;
+    font-weight: 530;
+  }
+  .admin p {
+    margin: 20px 0;
+    color: var(--soft);
+    font-size: 18px;
+  }
+  .admin code {
+    color: var(--accent);
+  }
+</style>
